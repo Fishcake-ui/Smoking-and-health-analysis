@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoking and Health Analysis Dashboard | Abdulazeem Shaikh</title>
+<meta name="claude:search" content="An interactive smoking and health analysis dashboard built on 10,000 anonymised patient records. It shows patient KPIs, smoking status, cigarettes per day, organ-wise conditions, blood pressure risk groups, cholesterol and exposure levels, with statistical tests and Power BI DAX formulas. Blue, coral and green cards with charts and filters for gender, region and age group.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sh.css">
+<style>html,body{margin:0;background:#F3F4F7}</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="dash-shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="pp db" id="dash"><div class="pp-wrap">
+<header class="db-head">
+  <div><div class="db-tag">Healthcare analytics · Patient-level data</div><h1>Smoking and Health Analysis Dashboard</h1></div>
+  <div class="db-by">Prepared by <b>Abdulazeem Shaikh</b></div>
+</header>
+<p class="db-lede">Of <b data-draw="kv" data-source="kpi" data-field="patients" data-row="0" data-fmt="int">—</b> patients, <b data-draw="kv" data-source="kpi" data-field="current_pct" data-row="0" data-fmt="pct">—</b> currently smoke. Current smokers show somewhat higher cholesterol, systolic blood pressure and heart rate than never-smokers, but the recorded health conditions are spread almost the same way across every smoking group.</p>
+
+<div class="pp-controls">
+  <label>Gender<select data-param="gender" aria-label="Gender"><option value="">All genders</option><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></label>
+  <label>Region<select data-param="region" aria-label="Region"><option value="">All regions</option><option value="Central">Central</option><option value="East">East</option><option value="North">North</option><option value="South">South</option><option value="West">West</option></select></label>
+  <label>Age group<select data-param="age" aria-label="Age group"><option value="">All ages</option><option value="18-29">18–29</option><option value="30-44">30–44</option><option value="45-59">45–59</option><option value="60+">60+</option></select></label>
+  <button class="pp-btn" type="button" data-reset="1">Reset</button>
+  <span class="pp-scope" data-draw="scope"></span>
+</div>
+<div class="pp-toc"><button type="button" data-goto="s1">1 Patient KPIs</button><button type="button" data-goto="s2">2 Calculated columns</button><button type="button" data-goto="s3">3 Smoking and health indicators</button><button type="button" data-goto="s4">4 Demographics and exposure</button><button type="button" data-goto="notes">Methods and data notes</button></div>
+
+<section class="db-sec" id="s1">
+  <div class="db-sec-h"><span class="db-num">1</span><h2>Overall patient health KPIs</h2></div>
+  <p class="db-q">Objective: <i>analyse overall patient health using KPIs.</i></p>
+  <div class="db-kpis">
+    <div class="db-kpi"><span class="l">Total patients</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="patients" data-row="0" data-fmt="int">—</span></div>
+    <div class="db-kpi t"><span class="l">Current smokers</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="current" data-row="0" data-fmt="int">—</span><span class="s"><b data-draw="kv" data-source="kpi" data-field="current_pct" data-row="0" data-fmt="pct">—</b> of patients</span></div>
+    <div class="db-kpi"><span class="l">With a recorded organ</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="with_organ" data-row="0" data-fmt="int">—</span><span class="s"><b data-draw="kv" data-source="kpi" data-field="organ_pct" data-row="0" data-fmt="pct">—</b> of patients</span></div>
+    <div class="db-kpi"><span class="l">With a recorded condition</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="with_condition" data-row="0" data-fmt="int">—</span><span class="s"><b data-draw="kv" data-source="kpi" data-field="cond_pct" data-row="0" data-fmt="pct">—</b> of patients</span></div>
+    <div class="db-kpi g"><span class="l">Average age</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="avg_age" data-row="0" data-fmt="raw">—</span><span class="s">Years</span></div>
+    <div class="db-kpi o"><span class="l">Average cholesterol</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="avg_chol" data-row="0" data-fmt="raw">—</span><span class="s">mg/dL</span></div>
+    <div class="db-kpi o"><span class="l">Average blood pressure</span><span class="v dash-skeleton"><span data-draw="kv" data-source="kpi" data-field="avg_sbp" data-row="0" data-fmt="int">—</span>/<span data-draw="kv" data-source="kpi" data-field="avg_dbp" data-row="0" data-fmt="int">—</span></span><span class="s">mmHg, systolic / diastolic</span></div>
+  </div>
+  <div class="pp-grid pp-two" style="margin-top:12px">
+    <div class="db-card"><h3>Smoking status of patients</h3><p class="db-sub">Patients in view.</p><div class="pp-chart short" data-draw="ch_status"></div></div>
+    <div class="db-card"><h3>Recorded organ vs recorded condition</h3><p class="db-sub">These two KPIs measure different things, so they do not match.</p>
+      <div class="db-tests">
+        <div class="db-test"><span class="h">Organ recorded, no condition</span><span class="v" data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Organ recorded but no diagnosed condition" data-fmt="int">—</span><span class="r">An organ is named but the condition is "No Diagnosed Condition"</span></div>
+        <div class="db-test"><span class="h">Condition, no organ</span><span class="v" data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Condition recorded but no organ" data-fmt="int">—</span><span class="r">Hypertension, high cholesterol and type 2 diabetes sit under "No Recorded Organ Condition"</span></div>
+      </div></div>
+  </div>
+  <div class="db-insight"><p>Current smokers make up about three in ten patients and never-smokers the largest group. A recorded organ and a recorded condition are counted separately in this data: some patients have an organ named with no condition, and system-wide conditions such as hypertension have no organ, so the two KPIs should be read side by side.</p></div>
+</section>
+
+<section class="db-sec" id="s2">
+  <div class="db-sec-h"><span class="db-num">2</span><h2>Calculated columns</h2></div>
+  <p class="db-q">Objective: <i>create Age Group and BP Risk Category columns (DAX in Power BI).</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Age Group</h3><p class="db-sub">Patients per age group, split by smoking status.</p><div class="pp-chart short" data-draw="ch_age"></div>
+      <pre class="db-code">Age Group =
+SWITCH ( TRUE (),
+    'Smoking_Health_Analysis'[Age] &lt; 30, "18-29",
+    'Smoking_Health_Analysis'[Age] &lt; 45, "30-44",
+    'Smoking_Health_Analysis'[Age] &lt; 60, "45-59",
+    "60+" )</pre></div>
+    <div class="db-card"><h3>BP Risk Category</h3><p class="db-sub">High: systolic 130+ or diastolic 80+. Elevated: systolic 120 to 129 with diastolic under 80. Lower Range: below both. A grouping for analysis, not a diagnosis.</p><div class="pp-chart short" data-draw="ch_bp"></div>
+      <pre class="db-code">BP Risk Category =
+VAR S = 'Smoking_Health_Analysis'[Systolic_BP_mmHg]
+VAR D = 'Smoking_Health_Analysis'[Diastolic_BP_mmHg]
+RETURN SWITCH ( TRUE (),
+    S &gt;= 130 || D &gt;= 80, "High",
+    S &gt;= 120, "Elevated",
+    "Lower Range" )</pre></div>
+  </div>
+  <details><summary>KPI measures and the exposure column in DAX</summary>
+<pre class="db-code">Total Patients = DISTINCTCOUNT ( 'Smoking_Health_Analysis'[Patient_ID] )
+Current Smokers = CALCULATE ( [Total Patients], 'Smoking_Health_Analysis'[Smoking_Status] = "Current Smoker" )
+Patients with Organ = CALCULATE ( [Total Patients], 'Smoking_Health_Analysis'[Diagnosed_Organ] &lt;&gt; "No Recorded Organ Condition" )
+Patients with Condition = CALCULATE ( [Total Patients], 'Smoking_Health_Analysis'[Health_Condition] &lt;&gt; "No Diagnosed Condition" )
+
+Pack Years = DIVIDE ( 'Smoking_Health_Analysis'[Cigarettes_Per_Day], 20 ) * 'Smoking_Health_Analysis'[Years_Smoking]
+Exposure Level =
+SWITCH ( TRUE (),
+    'Smoking_Health_Analysis'[Smoking_Status] = "Never Smoked", "Never smoked",
+    'Smoking_Health_Analysis'[Smoking_Status] = "Former Smoker", "Former (dose not recorded)",
+    [Pack Years] &lt; 10, "Current, under 10 pack-years",
+    [Pack Years] &lt;= 20, "Current, 10 to 20 pack-years",
+    "Current, over 20 pack-years" )</pre></details>
+  <div class="db-insight"><p>Most patients fall in the High blood pressure band: <b data-draw="kv" data-source="kpi" data-field="high_bp_pct" data-row="0" data-fmt="pct">—</b> in view meet the systolic 130 or diastolic 80 threshold. The 60+ group is the largest age group.</p></div>
+</section>
+
+<section class="db-sec" id="s3">
+  <div class="db-sec-h"><span class="db-num">3</span><h2>Smoking patterns and health indicators</h2></div>
+  <p class="db-q">Objective: <i>analyse cigarettes per day, organ-wise conditions, smoking status and cholesterol by BP risk.</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Average cigarettes per day by smoking status</h3><p class="db-sub">Former smokers have 0 recorded, so only current smokers have a measurable daily amount.</p><div class="pp-chart" data-draw="ch_cigs"></div></div>
+    <div class="db-card"><h3>Average cholesterol by BP risk category</h3><p class="db-sub">mg/dL. Dot = average, line = 95% confidence interval, dashed line = overall average.</p><div class="pp-chart short" data-draw="ch_chol_bp"></div>
+      <p class="pp-cap">The differences are statistically detectable (ANOVA p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=ANOVA F&amp;group=Cholesterol vs BP risk category" data-fmt="pval">—</b>) but tiny: BP category explains almost none of the variation in cholesterol (eta squared = <b data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Eta squared&amp;group=Cholesterol vs BP risk category" data-fmt="dec3">—</b>, about 0.1%).</p></div>
+    <div class="db-card"><h3>Patients by recorded organ</h3><p class="db-sub">With and without a diagnosed condition.</p><div class="pp-chart short" data-draw="ch_organ"></div></div>
+    <div class="db-card"><h3>Diagnosed conditions</h3><p class="db-sub">Coloured by organ: navy lungs, red heart, plum liver, green kidneys, grey no organ.</p><div class="pp-chart tall" data-draw="ch_conditions"></div></div>
+  </div>
+  <div class="db-insight"><p>Current smokers average about 17 cigarettes a day. Lungs are the most recorded organ, and COPD the most common single condition. The organ mix is the same for current, former and never smokers, so the organ chart describes the patient group as a whole, not smokers in particular.</p>
+  <div class="db-ev"><span>Organ mix vs smoking status, p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Organ mix vs smoking status" data-fmt="pval">—</b> (same)</span></div></div>
+</section>
+
+<section class="db-sec" id="s4">
+  <div class="db-sec-h"><span class="db-num">4</span><h2>Demographics and smoking exposure</h2></div>
+  <p class="db-q">Objective: <i>analyse current smokers by age and conditions across smoking exposure.</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Current smokers by age group</h3><p class="db-sub">Count, with the share of that age group in brackets.</p><div class="pp-chart" data-draw="ch_smokers_age"></div></div>
+    <div class="db-card"><h3>Recorded condition by smoking exposure</h3><p class="db-sub">Share with a diagnosed condition, with 95% confidence intervals. Exposure for current smokers is in pack-years (cigarettes per day ÷ 20 × years smoked).</p><div class="pp-chart short" data-draw="ch_exposure"></div></div>
+    <div class="db-card"><h3>Recorded organ mix by smoking exposure</h3><p class="db-sub">Each row adds to 100%.</p><div class="pp-chart short" data-draw="ch_exp_organ"></div></div>
+    <div class="db-card"><h3>Health indicators by smoking status</h3><p class="db-sub">Averages for the patients in view.</p>
+      <div class="pp-tw"><table aria-label="Health indicators by smoking status"><thead><tr><th>Status</th><th class="n">Patients</th><th class="n">Cholesterol</th><th class="n">Systolic</th><th class="n">Diastolic</th><th class="n">BMI</th><th class="n">Heart rate</th></tr></thead><tbody data-draw="tb_bio"></tbody></table></div>
+      <h3 style="margin-top:14px">Current minus never smokers <span style="font-weight:400;color:#7A7568;font-size:12px">(all 10,000 patients)</span></h3>
+      <div class="pp-tw"><table aria-label="Differences between current and never smokers"><thead><tr><th>Indicator</th><th class="n">Difference</th><th class="n">95% CI</th><th class="n">p</th><th>Effect size</th></tr></thead><tbody data-draw="tb_diff"></tbody></table></div></div>
+  </div>
+  <div class="db-insight"><p>The share of patients who smoke is about the same in every age group, gender and region. Recorded conditions do not rise with smoking exposure: after allowing for age, gender and BMI, current smokers are no more likely to have a recorded condition than never-smokers (odds ratio <b data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Adjusted odds ratio, current vs never" data-fmt="dec2">—</b>, 95% CI <b data-draw="kv" data-source="stats" data-field="ci_low" data-where="statistic=Adjusted odds ratio, current vs never" data-fmt="dec2">—</b> to <b data-draw="kv" data-source="stats" data-field="ci_high" data-where="statistic=Adjusted odds ratio, current vs never" data-fmt="dec2">—</b>). Where smoking does show up is in the health indicators: current smokers average about 8 mg/dL more cholesterol, 4 mmHg more systolic pressure and 3 more beats per minute, all small effects.</p>
+  <div class="db-ev"><span>Smoking vs age group, p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Current smoking vs age group" data-fmt="pval">—</b></span><span>Exposure trend, p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Cochran-Armitage trend z" data-fmt="pval">—</b></span><span>Pack-years vs cholesterol, rho = <b data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Pack-years vs cholesterol (Spearman rho)" data-fmt="dec3">—</b></span></div></div>
+  <p class="db-note">This dashboard describes associations in an educational dataset. It does not diagnose anyone or show that smoking causes, or does not cause, any condition.</p>
+</section>
+
+<section class="db-sec" id="notes">
+  <details><summary>Methods and data notes</summary>
+    <ul class="pp-list">
+      <li><b>Data.</b> 10,000 unique patients, 15 columns, no missing values. Diagnosis dates run from January 2021 to September 2026.</li>
+      <li><b>Organ and condition.</b> "No Recorded Organ Condition" still includes hypertension, high cholesterol and type 2 diabetes, and many patients with an organ named have "No Diagnosed Condition". Both KPIs are reported as the brief asks, with this mismatch shown beside them.</li>
+      <li><b>Former smokers</b> have 0 cigarettes per day recorded, so their exposure cannot be measured; they form their own exposure level.</li>
+      <li><b>BP Risk Category</b> uses thresholds in the style of the 2017 ACC/AHA bands (Elevated 120 to 129 systolic; High 130+ systolic or 80+ diastolic), simplified to the three groups the brief names.</li>
+      <li><b>Tests</b> (significance level 0.05): chi-square with Cramér's V for smoking vs condition, organ, age, gender and region; Cochran-Armitage trend test across exposure; logistic regression of having a condition on smoking status adjusted for age, gender and BMI; Welch t-tests with Cohen's d for health indicators; Spearman correlation for dose within current smokers; one-way ANOVA with eta squared for cholesterol by BP category; Wilson 95% intervals for shares.</li>
+    </ul>
+    <div class="pp-tw"><table aria-label="All statistics"><thead><tr><th>Area</th><th>Statistic</th><th class="n">Value</th><th class="n">p</th><th>Reading</th></tr></thead><tbody data-draw="tb_tests"></tbody></table></div>
+  </details>
+</section>
+<div class="pp-foot"><span>Data: Smoking and Health Analysis dataset (10,000 patients). Statistics computed by analysis/stats.py.</span><span>Prepared by Abdulazeem Shaikh</span></div>
+</div></div>
+</div>
+<script src="sh-core.js"></script>
+<script src="sh-draw.js"></script>
+</body>
+</html>
