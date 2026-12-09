@@ -1,8 +1,11 @@
 # Smoking and Health Analysis Dashboard
 
-An interactive dashboard for the Sapphire IQ Smoking and Health Analysis project (10,000 patient records). It covers the four objectives in the brief: patient KPIs, calculated columns (with the Power BI DAX formulas), smoking patterns and health indicators, and demographics with smoking exposure. Each finding is backed by a statistical test.
+> Part of the portfolio of **Abdulazeem Shaikh** · [Portfolio & CV](https://lscmdigital.org/about/) · [LSCM Digital](https://lscmdigital.org) · [All projects](https://github.com/Fishcake-ui)
 
-**Prepared by Abdulazeem Shaikh**, BBA Logistics and Supply Chain Management, Symbiosis Skills and Professional University, Pune.
+**Stack:** HTML, CSS, JavaScript, D3 v7 · Python (pandas, NumPy, SciPy, statsmodels) · Power BI DAX  
+**Methods:** adjusted logistic regression (odds ratios), chi-square, dose-response trend test, Cohen's d effect sizes
+
+An interactive dashboard for the Sapphire IQ Smoking and Health Analysis project (10,000 patient records). It covers the four objectives in the brief: patient KPIs, calculated columns (with the Power BI DAX formulas), smoking patterns and health indicators, and demographics with smoking exposure. Each finding is backed by a statistical test.
 
 > Educational analysis of associations in a practice dataset. It does not diagnose anyone or show that smoking causes, or does not cause, any condition.
 
@@ -63,3 +66,13 @@ pip install pandas numpy scipy statsmodels
 python analysis/stats.py data/Smoking_Health_Analysis.csv outputs
 mv outputs/smoking_health_clean.csv data/
 ```
+
+## About the author
+
+**Abdulazeem Shaikh**, Logistics Systems Developer and Student Researcher. BBA Logistics and Supply Chain Management, Symbiosis Skills and Professional University, Pune (2025 to 2028). Founder of [LSCM Digital](https://lscmdigital.org). Lean Six Sigma Master Black Belt.
+
+- Portfolio and CV: [lscmdigital.org/about](https://lscmdigital.org/about/)
+- LinkedIn: [abdulazeem-shaikh](https://www.linkedin.com/in/abdulazeem-shaikh)
+- Email: abdulazeem.shaikh@lscmdigital.org
+
+Built in December 2026 for a Sapphire IQ Business Analytics internship project brief.
